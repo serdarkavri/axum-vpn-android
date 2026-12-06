@@ -17,12 +17,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK & Build Tools
+      - name: Install Android NDK & SDK Packages
         run: |
-          sdkmanager "ndk;26.3.11579264" "platforms;android-34" "build-tools;34.0.0"
+          SDK_MGR=$(ls -d ${ANDROID_HOME}/cmdline-tools/*/bin/sdkmanager | tail -n 1)
+          yes | "$SDK_MGR" --licenses > /dev/null || true
+          "$SDK_MGR" "ndk;26.3.11579264" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install Rust & Android Targets
         uses: dtolnay/rust-toolchain@stable
