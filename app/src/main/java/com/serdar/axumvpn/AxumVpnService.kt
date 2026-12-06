@@ -30,7 +30,7 @@ class AxumVpnService : VpnService() {
         }
 
         val url = intent?.getStringExtra(EXTRA_URL) ?: return START_NOT_STICKY
-        val psk = intent.getStringExtra(EXTRA_PSK) ?: return START_NOT_STICKY
+        val psk = intent?.getStringExtra(EXTRA_PSK) ?: return START_NOT_STICKY
 
         startForegroundNotification()
         startVpn(url, psk)
@@ -65,12 +65,10 @@ class AxumVpnService : VpnService() {
         if (isRunning) return
         isRunning = true
 
-        // 1. Rust WSS -> Yerel SOCKS5 (127.0.0.1:1080) istemcisini başlat
         Thread {
             VpnCore.startTunnel(url, psk)
         }.start()
 
-        // 2. Android VpnService arayüzünü aç (uygulamanın kendisini döngüden hariç tut)
         val builder = Builder()
             .setSession("Axum Web-VPN")
             .setMtu(1380)
@@ -85,18 +83,18 @@ class AxumVpnService : VpnService() {
             return
         }
 
-        // 3. hev-socks5-tunnel yapılandırmasını yaz ve başlat
         val configFile = File(filesDir, "tunnel.yml")
         configFile.writeText(
-            "tunnel:
-  mtu: 1380
-socks5:
-  port: 1080
-  address: 127.0.0.1
-  udp: 'tcp'
-misc:
-  task-stack-size: 81920
-"
+            """
+            tunnel:
+              mtu: 1380
+            socks5:
+              port: 1080
+              address: 127.0.0.1
+              udp: 'tcp'
+            misc:
+              task-stack-size: 81920
+            """.trimIndent()
         )
 
         TProxyService.TProxyStartService(configFile.absolutePath, tunInterface!!.fd)
