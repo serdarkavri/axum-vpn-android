@@ -33,8 +33,6 @@ jobs:
 
       - name: Build Rust Core (.so)
         working-directory: rust-core
-        env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/26.3.11579264
         run: |
           mkdir -p ../app/src/main/jniLibs
           cargo ndk -t arm64-v8a -t armeabi-v7a -o ../app/src/main/jniLibs build --release
